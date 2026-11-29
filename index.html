@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>St. Edward's High School</title>
+    <style>
+        /* =========================================
+           1. BASE STYLES & RESET (Shadcn inspired)
+           ========================================= */
+        :root {
+            --bg-color: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb; /* A nice modern blue */
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* =========================================
+           2. HEADER & HAMBURGER MENU
+           ========================================= */
+        .site-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.05em;
+            color: var(--text-main);
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 200;
+        }
+
+        .hamburger-line {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background-color: var(--text-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Hamburger to X Animation */
+        .menu-btn.active .hamburger-line:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+        .menu-btn.active .hamburger-line:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-btn.active .hamburger-line:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        /* Full Screen Overlay */
+        .fullscreen-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 150;
+            
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        .fullscreen-menu.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .menu-links {
+            list-style: none;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .menu-links li {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .fullscreen-menu.is-open .menu-links li {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Staggered Delays */
+        .fullscreen-menu.is-open .menu-links li:nth-child(1) { transition-delay: 0.1s; }
+        .fullscreen-menu.is-open .menu-links li:nth-child(2) { transition-delay: 0.15s; }
+        .fullscreen-menu.is-open .menu-links li:nth-child(3) { transition-delay: 0.2s; }
+        .fullscreen-menu.is-open .menu-links li:nth-child(4) { transition-delay: 0.25s; }
+        .fullscreen-menu.is-open .menu-links li:nth-child(5) { transition-delay: 0.3s; }
+
+        .menu-links a {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            transition: color 0.2s ease;
+        }
+
+        .menu-links a:hover {
+            color: var(--text-muted);
+        }
+
+        /* =========================================
+           3. PAGE CONTENT (Hero, About, Grid)
+           ========================================= */
+        
+        /* Hero Section */
+        .hero {
+            padding: 6rem 1.5rem;
+            text-align: center;
+            background: linear-gradient(to bottom, var(--bg-color), var(--bg-subtle));
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 2.5rem auto;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Features / About Section */
+        .features {
+            padding: 5rem 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 3rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            background-color: var(--bg-subtle);
+        }
+
+        /* Responsive Design for Tablets/Desktops */
+        @media (min-width: 768px) {
+            .hero h1 { font-size: 4rem; }
+            .hero { padding: 8rem 1.5rem; }
+            .grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="logo">St. Edward's</div>
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="fullscreen-menu">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+        </button>
+    </header>
+
+    <!-- FULLSCREEN MENU -->
+    <nav class="fullscreen-menu" id="fullscreen-menu">
+        <ul class="menu-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Academics</a></li>
+            <li><a href="#">Admissions</a></li>
+            <li><a href="#">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Excellence in Education<br>Since 1925.</h1>
+            <p>Empowering the next generation of leaders through rigorous academics, strong character, and a supportive community at St. Edward's High School.</p>
+            <a href="#" class="btn-primary">Apply for Admission</a>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features">
+            <h2 class="section-title">Why Choose St. Edward's?</h2>
+            <p class="section-subtitle">We provide an environment where students can thrive academically and personally.</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <h3>Academic Excellence</h3>
+                    <p>Our curriculum is designed to challenge and inspire, with a 98% university acceptance rate for our graduates.</p>
+                </div>
+                <div class="card">
+                    <h3>Modern Facilities</h3>
+                    <p>State-of-the-art science labs, a comprehensive library, and expansive sports fields for holistic development.</p>
+                </div>
+                <div class="card">
+                    <h3>Character & Values</h3>
+                    <p>We believe in building integrity, resilience, and a strong sense of community through our daily ethos.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2024 St. Edward's High School. All rights reserved.</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuBtn = document.getElementById('menuBtn');
+            const fullscreenMenu = document.getElementById('fullscreen-menu');
+
+            menuBtn.addEventListener('click', () => {
+                // Toggle the menu visibility
+                const isOpen = fullscreenMenu.classList.toggle('is-open');
+                
+                // Toggle the button animation (Hamburger to X)
+                menuBtn.classList.toggle('active');
+                
+                // Update accessibility state
+                menuBtn.setAttribute('aria-expanded', isOpen);
+
+                // Prevent scrolling on the body when menu is open
+                if (isOpen) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
